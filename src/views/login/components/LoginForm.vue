@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onBeforeUnmount } from "vue";
+import { ref, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { HOME_URL } from "@/config";
 // import { getTimeState } from "@/utils";
@@ -42,6 +42,7 @@ import { initDynamicRouter } from "@/routers/modules/dynamicRouter";
 import { CircleClose, UserFilled } from "@element-plus/icons-vue";
 import type { ElForm } from "element-plus";
 import md5 from "md5";
+import { useKeydown } from "@/hooks/useKeydown";
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -106,18 +107,12 @@ const resetForm = (formEl: FormInstance | undefined) => {
   formEl.resetFields();
 };
 
-onMounted(() => {
-  // 监听 enter 事件（调用登录）
-  document.onkeydown = (e: KeyboardEvent) => {
-    if (e.code === "Enter" || e.code === "enter" || e.code === "NumpadEnter") {
-      if (loading.value) return;
-      login(loginFormRef.value);
-    }
-  };
-});
-
-onBeforeUnmount(() => {
-  document.onkeydown = null;
+useKeydown({
+  key: "Enter",
+  handler: () => {
+    if (loading.value) return;
+    login(loginFormRef.value);
+  }
 });
 </script>
 
