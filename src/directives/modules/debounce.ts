@@ -6,18 +6,19 @@
 import type { Directive, DirectiveBinding } from "vue";
 interface ElType extends HTMLElement {
   __handleClick__: () => any;
+  __timer__: NodeJS.Timeout | null;
 }
 const debounce: Directive = {
   mounted(el: ElType, binding: DirectiveBinding) {
     if (typeof binding.value !== "function") {
       throw "callback must be a function";
     }
-    let timer: NodeJS.Timeout | null = null;
+    el.__timer__ = null;
     el.__handleClick__ = function () {
-      if (timer) {
-        clearInterval(timer);
+      if (el.__timer__) {
+        clearTimeout(el.__timer__);
       }
-      timer = setTimeout(() => {
+      el.__timer__ = setTimeout(() => {
         binding.value();
       }, 500);
     };
@@ -25,6 +26,10 @@ const debounce: Directive = {
   },
   beforeUnmount(el: ElType) {
     el.removeEventListener("click", el.__handleClick__);
+    if (el.__timer__) {
+      clearTimeout(el.__timer__);
+      el.__timer__ = null;
+    }
   }
 };
 

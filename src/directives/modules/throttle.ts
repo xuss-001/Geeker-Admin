@@ -11,6 +11,7 @@
 import type { Directive, DirectiveBinding } from "vue";
 interface ElType extends HTMLElement {
   __handleClick__: () => any;
+  __timer__: NodeJS.Timeout | null;
   disabled: boolean;
 }
 const throttle: Directive = {
@@ -18,15 +19,15 @@ const throttle: Directive = {
     if (typeof binding.value !== "function") {
       throw "callback must be a function";
     }
-    let timer: NodeJS.Timeout | null = null;
+    el.__timer__ = null;
     el.__handleClick__ = function () {
-      if (timer) {
-        clearTimeout(timer);
+      if (el.__timer__) {
+        clearTimeout(el.__timer__);
       }
       if (!el.disabled) {
         el.disabled = true;
         binding.value();
-        timer = setTimeout(() => {
+        el.__timer__ = setTimeout(() => {
           el.disabled = false;
         }, 1000);
       }
@@ -35,6 +36,10 @@ const throttle: Directive = {
   },
   beforeUnmount(el: ElType) {
     el.removeEventListener("click", el.__handleClick__);
+    if (el.__timer__) {
+      clearTimeout(el.__timer__);
+      el.__timer__ = null;
+    }
   }
 };
 

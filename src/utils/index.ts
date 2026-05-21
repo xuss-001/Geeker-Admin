@@ -101,7 +101,12 @@ export function isObjectValueEqual(a: { [key: string]: any }, b: { [key: string]
  * @returns {Number}
  */
 export function randomNum(min: number, max: number): number {
-  let num = Math.floor(Math.random() * (min - max) + max);
+  if (typeof min !== "number" || typeof max !== "number") {
+    throw new TypeError("randomNum: min and max must be numbers");
+  }
+  const lower = Math.min(min, max);
+  const upper = Math.max(min, max);
+  const num = Math.floor(Math.random() * (upper - lower + 1) + lower);
   return num;
 }
 
