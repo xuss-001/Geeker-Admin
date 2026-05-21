@@ -27,34 +27,40 @@ export const useTheme = () => {
 
   // 修改主题颜色
   const changePrimary = (val: string | null) => {
+    const newPrimary = val || DEFAULT_PRIMARY;
     if (!val) {
-      val = DEFAULT_PRIMARY;
       ElMessage({ type: "success", message: `主题颜色已重置为 ${DEFAULT_PRIMARY}` });
     }
     // 计算主题颜色变化
-    document.documentElement.style.setProperty("--el-color-primary", val);
+    document.documentElement.style.setProperty("--el-color-primary", newPrimary);
     document.documentElement.style.setProperty(
       "--el-color-primary-dark-2",
-      isDark.value ? `${getLightColor(val, 0.2)}` : `${getDarkColor(val, 0.3)}`
+      isDark.value ? `${getLightColor(newPrimary, 0.2)}` : `${getDarkColor(newPrimary, 0.3)}`
     );
     for (let i = 1; i <= 9; i++) {
-      const primaryColor = isDark.value ? `${getDarkColor(val, i / 10)}` : `${getLightColor(val, i / 10)}`;
+      const primaryColor = isDark.value ? `${getDarkColor(newPrimary, i / 10)}` : `${getLightColor(newPrimary, i / 10)}`;
       document.documentElement.style.setProperty(`--el-color-primary-light-${i}`, primaryColor);
     }
-    globalStore.setGlobalState("primary", val);
+    globalStore.setGlobalState("primary", newPrimary);
   };
 
   // 灰色和弱色切换
   const changeGreyOrWeak = (type: Theme.GreyOrWeakType, value: boolean) => {
     const body = document.body as HTMLElement;
-    if (!value) return body.removeAttribute("style");
-    const styles: Record<Theme.GreyOrWeakType, string> = {
-      grey: "filter: grayscale(1)",
-      weak: "filter: invert(80%)"
-    };
-    body.setAttribute("style", styles[type]);
-    const propName = type === "grey" ? "isWeak" : "isGrey";
-    globalStore.setGlobalState(propName, false);
+    const propName = type === "grey" ? "isGrey" : "isWeak";
+    globalStore.setGlobalState(propName, value);
+
+    const newIsGrey = type === "grey" ? value : isGrey.value;
+    const newIsWeak = type === "weak" ? value : isWeak.value;
+    const filters: string[] = [];
+    if (newIsGrey) filters.push("grayscale(1)");
+    if (newIsWeak) filters.push("invert(80%)");
+
+    if (filters.length === 0) {
+      body.removeAttribute("style");
+    } else {
+      body.setAttribute("style", `filter: ${filters.join(" ")}`);
+    }
   };
 
   // 设置菜单样式
